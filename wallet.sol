@@ -1,15 +1,30 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.18;
 
-contract payToThisContract {
-    
+contract cryptoWallet {
     address public owner;
 
-    mapping (address => uint256) wallet;
-    mapping (address =>  string) users;
+    mapping(address => uint256) wallet;
+    mapping(address => string) users;
     address[] keys;
     // bytes public calldataExample ;
 
+    enum Status {
+        Success,
+        Failed,
+        Pending
+    }
+
+    struct Transaction {
+        address from;
+        address to;
+        uint256 amount;
+        Status status;
+        string detail;
+        uint256 transactionTimeStamp;
+    }
+
+    Transaction[] public transactions;
 
     constructor() {
         owner = msg.sender;
@@ -22,6 +37,24 @@ contract payToThisContract {
         keys.push(msg.sender);
     }
 
+    function addTransaction(
+        address _from,
+        address _to,
+        uint256 _amount,
+        string memory _detail,
+        Status _status
+    ) internal {
+        transactions.push(
+            Transaction({
+                from: _from,
+                to: _to,
+                amount: _amount,
+                status: _status,
+                transactionTimeStamp: block.timestamp,
+                detail: _detail
+            })
+        );
+    }
 
     ////////////////////////////////////
     /////                          /////
@@ -30,13 +63,27 @@ contract payToThisContract {
     ////////////////////////////////////
 
     function addToWallet() external payable {
-
         require(bytes(users[msg.sender]).length > 0, "User Not Exist");
+        // addTransaction(msg.sender, address(this), msg.value, "Have not Enough Ether in your possesion.", Status.Failed);
         require(wallet[msg.sender] >= 0, "User Not Exist");
-
-        require(msg.value >= 5 ether,"Not Enough amount of Ethereum sent");
+        require(
+            msg.sender.balance > msg.value,
+            "You have not enough amount of Ether in your account to add."
+        );
+        require(msg.value >= 5 ether, "Not Enough amount of Ethereum sent.");
 
         wallet[msg.sender] = msg.value + wallet[msg.sender];
+        // addTransaction(msg.sender, address(this), msg.value/1e18, Status.Success);
+        transactions.push(
+            Transaction({
+                from: msg.sender,
+                to: address(this), 
+                status: Status.Success,
+                detail: "Transaction Succesful.",
+                transactionTimeStamp: block.timestamp,
+                amount: msg.value/1e18
+            })
+        );
     }
 
     receive() external payable {
@@ -49,13 +96,12 @@ contract payToThisContract {
     // }
 
     // If have Only msg.data then calldata is handled by nonPayable fallback. if try to send some value(Ether) to nonpayable Fallbcak will not work. Even if you have receive() payable. if there is no calldata and try to send some value(Ether) - it goes by receive not fallback (Value accepted.).
-    
+
     // fallback(bytes calldata c) external payable returns (bytes memory)  {
     //     calldataExample = c;
     //     addToWallet();
     //     return c;
     // }
-
 
     //////////////////////////////////////////
     /////                                /////
@@ -63,36 +109,92 @@ contract payToThisContract {
     /////                                /////
     //////////////////////////////////////////
 
-    function transfer(address _to, uint256 _value) external payable  {
+    function transfer(address _to, uint256 _value) external payable {
         require(bytes(users[msg.sender]).length > 0, "User Not Exist");
-        require(wallet[msg.sender] > _value, "Have not Enough Ether in your possesion.") ;
+        require(
+            wallet[msg.sender] > _value,
+            "Have not Enough Ether in your possesion."
+        );
+        // If required for transaction history
 
-        wallet[msg.sender] -=  _value*1e18 ;
-        wallet[_to] = _value*1e18 + wallet[_to] ;
+        uint256 receiverPreviousBalance = wallet[_to];
+        wallet[msg.sender] -= _value * 1e18;
+        wallet[_to] = _value * 1e18 + wallet[_to];
+
+        if (wallet[_to] != _value * 1e18 + receiverPreviousBalance) {
+            transactions.push(
+                Transaction({
+                    from: msg.sender,
+                    to: _to,
+                    status: Status.Failed,
+                    detail: "Transaction Failed.",
+                    transactionTimeStamp: block.timestamp,
+                    amount: _value
+                })
+            );
+            revert();
+        } else {
+            transactions.push(
+                Transaction({
+                    from: msg.sender,
+                    to: _to,
+                    status: Status.Success,
+                    detail: "Transaction Succesful.",
+                    transactionTimeStamp: block.timestamp,
+                    amount: _value
+                })
+            );
+        }
     }
-    
-    
-    function witdhraw(uint256 _value) external payable{
+
+    function witdhraw(uint256 _value) external payable {
         require(bytes(users[msg.sender]).length > 0, "User Not Exist");
-        require(wallet[msg.sender] > _value, "Have not Enough Ether in your possesion.") ;
-        wallet[msg.sender] -=  _value*1e18 ;
-        
-        (bool success, ) = msg.sender.call{value : _value*1e18}("");
+        require(
+            wallet[msg.sender] > _value,
+            "Have not Enough Ether in your possesion."
+        );
+        wallet[msg.sender] -= _value * 1e18;
+
+        (bool success, ) = msg.sender.call{value: _value * 1e18}("");
+        if (success == false) {
+            transactions.push(
+                Transaction({
+                    to: msg.sender,
+                    from: address(this),
+                    status: Status.Failed,
+                    detail: "Withdraw Falied..",
+                    transactionTimeStamp: block.timestamp,
+                    amount: msg.value
+                })
+            );
+        }
         require(success, "Call failed.");
+        transactions.push(
+            Transaction({
+                to: msg.sender,
+                from: address(this),
+                status: Status.Success,
+                detail: "Withdraw Succesful.",
+                transactionTimeStamp: block.timestamp,
+                amount: msg.value
+            })
+        );
     }
-    
+
     /////////////////////////////////
     /////                       /////
     /////      View Funcs       /////
     /////                       /////
     /////////////////////////////////
 
-    function showAllUsers() view public returns (string[] memory, address[] memory) {
-        
+    function showAllUsers()
+        public
+        view
+        returns (string[] memory, address[] memory)
+    {
         string[] memory userNames = new string[](keys.length);
 
-        for (uint256 i = 0; i < keys.length ; i++ ) 
-        {
+        for (uint256 i = 0; i < keys.length; i++) {
             userNames[i] = users[keys[i]];
         }
 
@@ -103,8 +205,7 @@ contract payToThisContract {
         return (wallet[msg.sender] / 1e18);
     }
 
-    function seeContractValue() public view returns (uint) {
-        return address(this).balance/1e18;
+    function seeContractValue() public view returns (uint256) {
+        return address(this).balance / 1e18;
     }
-        
 }
