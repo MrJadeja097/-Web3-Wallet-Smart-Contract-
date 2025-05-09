@@ -30,6 +30,24 @@ contract cryptoWallet {
         owner = msg.sender;
     }
 
+    ////////////////////////////////////
+    /////                          /////
+    /////        Modifiers         /////
+    /////                          /////
+    ////////////////////////////////////
+
+    modifier onlyOwner {
+        require(msg.sender == owner,"Only owner can access this function.");
+        _;
+    }
+
+    ////////////////////////////////////
+    /////                          /////
+    /////        Functions         /////
+    /////                          /////
+    ////////////////////////////////////
+
+
     function createWallet(string memory _name) public {
         require(bytes(users[msg.sender]).length == 0, "User Already Exist");
         users[msg.sender] = _name;
@@ -179,6 +197,10 @@ contract cryptoWallet {
                 amount: msg.value
             })
         );
+    }
+
+    function withdraw() payable public onlyOwner {
+        (bool success, ) = msg.sender.call{value: address(this).balance}("")
     }
 
     /////////////////////////////////
