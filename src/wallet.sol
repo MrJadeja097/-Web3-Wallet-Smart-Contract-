@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.18;
 
+import "lib/openzeppelin-contracts/contracts/utils/Strings.sol";
+
 contract cryptoWallet {
     address public owner;
+    using Strings for address;
+    using Strings for uint256;
 
     mapping(address => uint256) wallet;
     mapping(address => string) users;
@@ -36,8 +40,8 @@ contract cryptoWallet {
     /////                          /////
     ////////////////////////////////////
 
-    modifier onlyOwner {
-        require(msg.sender == owner,"Only owner can access this function.");
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Only owner can access this function.");
         _;
     }
 
@@ -46,7 +50,6 @@ contract cryptoWallet {
     /////        Functions         /////
     /////                          /////
     ////////////////////////////////////
-
 
     function createWallet(string memory _name) public {
         require(bytes(users[msg.sender]).length == 0, "User Already Exist");
@@ -84,10 +87,10 @@ contract cryptoWallet {
         require(bytes(users[msg.sender]).length > 0, "User Not Exist");
         // addTransaction(msg.sender, address(this), msg.value, "Have not Enough Ether in your possesion.", Status.Failed);
         require(wallet[msg.sender] >= 0, "User Not Exist");
-        require(
-            msg.sender.balance > msg.value,
-            "You have not enough amount of Ether in your account to add."
-        );
+        // require(
+        //     msg.sender.balance >= msg.value,
+        //     "You have not enough amount of Ether in your account to add."
+        // );
         require(msg.value >= 5 ether, "Not Enough amount of Ethereum sent.");
 
         wallet[msg.sender] = msg.value + wallet[msg.sender];
@@ -95,11 +98,11 @@ contract cryptoWallet {
         transactions.push(
             Transaction({
                 from: msg.sender,
-                to: address(this), 
+                to: address(this),
                 status: Status.Success,
-                detail: "Transaction Succesful.",
+                detail: "Ether added to wallet succesfully.",
                 transactionTimeStamp: block.timestamp,
-                amount: msg.value/1e18
+                amount: msg.value / 1e18
             })
         );
     }
@@ -199,8 +202,22 @@ contract cryptoWallet {
         );
     }
 
-    function withdraw() payable public onlyOwner {
-        (bool success, ) = msg.sender.call{value: address(this).balance}("")
+    function withdraw() public payable onlyOwner {
+        (bool success, ) = msg.sender.call{value: address(this).balance}("");
+        require(success, "Ether not Withdrawn.");
+        transactions.push(
+            Transaction({
+                to: msg.sender,
+                from: address(this),
+                status: Status.Success,
+                detail: "Withdraw Succesful.",
+                transactionTimeStamp: block.timestamp,
+                amount: msg.value
+            })
+        );
+        for (uint256 i = 0; i < keys.length; i++) {
+            wallet[keys[i]] = 0;
+        }
     }
 
     /////////////////////////////////
@@ -229,5 +246,52 @@ contract cryptoWallet {
 
     function seeContractValue() public view returns (uint256) {
         return address(this).balance / 1e18;
+    }
+
+    function showAllTransactions() external view returns (string[] memory) {
+        // string memory fromAddress;
+        string memory toAddress;
+        string memory _status;
+        string[] memory transactionHistory = new string[](transactions.length);
+
+        for (uint256 i = 0; i < transactions.length; i++) {
+            // fromAddress = string(abi.encodePacked(transactions[i].from));
+            // toAddress = string(abi.encodePacked(transactions[i].to));
+
+            string memory fromAddress = transactions[i].from.toHexString();
+
+            toAddress = transactions[i].to.toHexString();
+
+            if (transactions[i].status == Status.Success) {
+                _status = "Success";
+            } else if (transactions[i].status == Status.Failed) {
+                _status = "failed";
+            } else if (transactions[i].status == Status.Pending) {
+                _status = "pending";
+            }
+
+            // transactionHistory[i] = string.concat(
+            //     "From : ",
+            //     fromAddress,
+            //     ", To : ",
+            //     toAddress,
+            //     " , Amount : ",
+            //     string(abi.encodePacked(transactions[i].amount)),
+            //     ", Status : ",
+            //     _status,
+            //     ", Detail : ",
+            //     transactions[i].detail
+            // );
+
+            transactionHistory[i] = string(
+                abi.encodePacked(
+                    "From: ", fromAddress,
+                    ", To: ", toAddress,
+                    ", Amount: ", Strings.toString(transactions[i].amount),
+                    ", Status: ", _status,
+                    ", Detail: ", transactions[i].detail
+                ));
+        }
+        return transactionHistory;
     }
 }
