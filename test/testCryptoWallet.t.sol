@@ -64,7 +64,6 @@ contract testCryptoWallet is Test {
     }
 
     function testTransfer() public {
-
         // We need to do all the things from starting like adding Yashrajsinh to wallet as the contract will not gonna save the upper or any function tasks done.
         // In every New function all the transaction/actions should be done from the begginig.
         vm.prank(USER);
@@ -72,7 +71,7 @@ contract testCryptoWallet is Test {
 
         vm.prank(USER);
         cw.addToWallet{value: SEND_AMOUNT}();
-        assertEq(cw.wallet(USER), 7e18);
+        assertEq(cw.wallet(USER), SEND_AMOUNT);
 
         vm.prank(USER2);
         cw.createWallet("Uday");
@@ -81,9 +80,69 @@ contract testCryptoWallet is Test {
         cw.transfer(USER2, 3); // As we have sended amount(7 Ether) from Yashrajsih(USER) to wallet , we gonna send a portion of amount to Uday(USER2);
 
         vm.prank(USER);
-        assertEq(cw.myBalance(), 7-3);
+        assertEq(cw.myBalance(), 7 - 3);
 
         vm.prank(USER2);
-        assertEq(cw.myBalance(), 0+3);
+        assertEq(cw.myBalance(), 0 + 3);
+
+        assertEq(cw.seeContractValue(), 7 );
     }
+
+    function testWithdrawByUser() external {
+        vm.prank(USER);
+        cw.createWallet("Yashrajsinh");
+
+        vm.prank(USER);
+        cw.addToWallet{value: SEND_AMOUNT}();
+        assertEq(cw.wallet(USER), SEND_AMOUNT);
+
+        vm.prank(USER);
+        cw.withdraw(3);
+
+        vm.prank(USER);
+        assertEq(cw.myBalance(), 7 - 3);
+    }
+
+    function testUserCanNotWithdrawWholeContractValue() external {
+        vm.prank(USER);
+        cw.createWallet("Yashrajsinh");
+
+        vm.prank(USER);
+        cw.addToWallet{value: SEND_AMOUNT}();
+        assertEq(cw.wallet(USER), SEND_AMOUNT);
+
+        vm.expectRevert();
+        vm.prank(USER);
+        cw.withdraw();
+    }
+
+    function testOwnerCanTakeWholeContractvalue() external {
+        vm.prank(USER);
+        cw.createWallet("Yashrajsinh");
+
+        vm.prank(msg.sender);
+        cw.withdraw();
+
+        vm.prank(USER);
+        assertEq(cw.wallet(USER), 0);
+    }
+
+    function testAllAddressesOfUsersAddedTokeys() external {
+        vm.prank(USER);
+        cw.createWallet("Yashrajsinh");
+
+        assertEq(cw.keys(0), USER);
+    }
+
+    function testTrasavtionArrayGetUpdated() external {
+        vm.prank(USER);
+        cw.createWallet("Yashrajsinh");
+
+        vm.prank(USER);
+        cw.addToWallet{value: SEND_AMOUNT}();
+        assertEq(cw.wallet(USER), SEND_AMOUNT);
+
+        assertEq(cw.getTransactions(0).from, USER);
+    }
+
 }

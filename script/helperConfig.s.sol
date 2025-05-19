@@ -12,7 +12,7 @@ contract helperConfig is Script {
     NetworkConfig public activeNetworkConfig;
 
     uint8 DECIMAL = 8;
-    int256 INITIAL_PRICE_FOR_ETH_USD = 200e8;
+    int256 INITIAL_PRICE_FOR_ETH_USD = 2000e8;
 
     constructor() {
         if (block.chainid == 11155111) {
@@ -36,7 +36,7 @@ contract helperConfig is Script {
             return activeNetworkConfig;
         }
         vm.startBroadcast();
-        // MockV3Aggregator mockPriceFeed = new MockV3Aggregator(8, 200e8);
+        // MockV3Aggregator mockPriceFeed = new MockV3Aggregator(8, 2000e8);
         MockV3Aggregator mockPriceFeed = new MockV3Aggregator(DECIMAL, INITIAL_PRICE_FOR_ETH_USD );
         vm.stopBroadcast();
 

@@ -14,7 +14,7 @@ contract cryptoWallet {
 
     mapping(address => uint256) public wallet;
     mapping(address => string)  public users;
-    address[] keys;
+    address[] public keys;
     // bytes public calldataExample ;
     AggregatorV3Interface pricefeed;
 
@@ -177,7 +177,7 @@ contract cryptoWallet {
         }
     }
 
-    function witdhraw(uint256 _value) external payable {
+    function withdraw(uint256 _value) external payable {
         require(bytes(users[msg.sender]).length > 0, "User Not Exist");
         require(
             wallet[msg.sender] >= _value,
@@ -315,5 +315,9 @@ contract cryptoWallet {
             );
         }
         return transactionHistory;
+    }
+
+    function getTransactions(uint256 index) external view returns (Transaction memory) {
+        return transactions[index];
     }
 }
