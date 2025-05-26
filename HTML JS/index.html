@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yashrajsinh's crypto wallet</title>
+    <link rel="stylesheet" href="index.css">
+  </head>
+  <body>
+  <div class="main-cotainer">
+    <div class="connetToMetamask">
+      <button id="connect">connect</button>
+    </div>
+    <div class="createWallet">
+      <button id="createwallet" >Create Wallet</button>
+      <input type="text" name="userName" id="userName">
+      <p id="walletCreationError" style="color: red;"></p>
+    </div>
+    <div class="showAllUsers">
+      <button id="showAllUsers">Show All Users</button>
+      <div class="users" id="users"></div>
+      <p id="displayUsersError" style="color: red;"></p>
+    </div>
+
+    <div class="addtoWallet">
+      <button id="addToWallet">Add Amount to Wallet</button>
+      <input type="number" name="addToWallet" id="addToWalletInput">
+      <p id="addToWalletError" style="color: red;"></p>
+    </div>
+
+    <div class="seeContractValue">
+      <button id="seeContractValue"> See Contract Value</button>
+      <p id="ContractValue"></p>
+      <p id="seeContractValueError" style="color: red;"></p>
+    </div>
+    <div class="seeMyBalance">
+      <button id="seeMyBalance"> See My Balance</button>
+      <p id="MyBalance"></p>
+      <p id="seeMyBalanceError" style="color: red;"></p>
+    </div>
+        <div class="seeMyBalanceInWallet">
+      <button id="seeMyBalanceInWallet"> See My Balance</button>
+      <p id="myBalanceInWallet"></p>
+      <p id="seeMyBalanceInWalletError" style="color: red;"></p>
+    </div>
+    </div>
+  </body>
+  <script src="index.js" type="module"></script>
+</html>
