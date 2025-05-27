@@ -6,13 +6,15 @@ import  "@openzeppelin/contracts/utils/Strings.sol";
 import {priceConverter} from "./priceConverterWallet.sol";
 import {AggregatorV3Interface} from "../lib/chainlink-brownie-contracts/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
 
+event Transfer( address indexed from, address indexed to, uint256 amount, uint256 timestamp);
+
 contract cryptoWallet {
     address owner;
     using Strings for address;
     // using Strings for uint256;
     using priceConverter for uint256;
 
-    mapping(address => uint256) public wallet;
+    mapping(address user => uint256 amount )  public wallet;
     mapping(address => string)  public users;
     address[] public keys;
     // bytes public calldataExample ;
@@ -141,6 +143,7 @@ contract cryptoWallet {
 
     function transfer(address _to, uint256 _value) external payable {
         require(bytes(users[msg.sender]).length > 0, "User Not Exist");
+        require(bytes(users[_to]).length > 0, "User Not Exist");
         require(
             wallet[msg.sender] > _value,
             "Have not Enough Ether in your possesion."
@@ -167,6 +170,7 @@ contract cryptoWallet {
             );
             revert();
         } else {
+            emit Transfer(msg.sender, _to, _value, block.timestamp);
             transactions.push(
                 Transaction({
                     from: msg.sender,

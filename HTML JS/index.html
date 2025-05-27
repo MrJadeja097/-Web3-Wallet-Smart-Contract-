@@ -4,45 +4,98 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Yashrajsinh's crypto wallet</title>
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="index.css" />
   </head>
   <body>
-  <div class="main-cotainer">
-    <div class="connetToMetamask">
-      <button id="connect">connect</button>
+    <div class="pageTitle">
+      <h1>Crypto Wallet Smart Contract</h1>
     </div>
-    <div class="createWallet">
-      <button id="createwallet" >Create Wallet</button>
-      <input type="text" name="userName" id="userName">
-      <p id="walletCreationError" style="color: red;"></p>
-    </div>
-    <div class="showAllUsers">
-      <button id="showAllUsers">Show All Users</button>
-      <div class="users" id="users"></div>
-      <p id="displayUsersError" style="color: red;"></p>
-    </div>
+    <hr
+      style="
+        height: 5px;
+        color: #12345e;
+        background-color: #12345e;
+        margin: 2px;
+        padding: 0px;
+      "
+    />
+    <div class="main-container">
+      <div class="right-side-container">
+        <div class="connetToMetamask">
+          <button id="connect">connect</button>
+        </div>
+        <hr />
+        <div class="createWallet">
+          <button id="createwallet">Create Wallet</button>
+          <input type="text" name="userName" id="userName" />
+          <p id="walletCreationError" style="color: red"></p>
+        </div>
+        <hr />
+        <div class="showAllUsers">
+          <button id="showAllUsers">Show All Users</button>
+          <div class="users" id="users"></div>
+          <p id="displayUsersError" style="color: red"></p>
+        </div>
+        <hr />
 
-    <div class="addtoWallet">
-      <button id="addToWallet">Add Amount to Wallet</button>
-      <input type="number" name="addToWallet" id="addToWalletInput">
-      <p id="addToWalletError" style="color: red;"></p>
-    </div>
+        <div class="addtoWallet">
+          <button id="addToWallet">Add Amount to Wallet</button>
+          <input type="number" name="addToWallet" id="addToWalletInput" />
+          <p id="addToWalletError" style="color: red"></p>
+        </div>
+        <hr />
 
-    <div class="seeContractValue">
-      <button id="seeContractValue"> See Contract Value</button>
-      <p id="ContractValue"></p>
-      <p id="seeContractValueError" style="color: red;"></p>
-    </div>
-    <div class="seeMyBalance">
-      <button id="seeMyBalance"> See My Balance</button>
-      <p id="MyBalance"></p>
-      <p id="seeMyBalanceError" style="color: red;"></p>
-    </div>
+        <div class="seeContractValue">
+          <button id="seeContractValue">See Contract Value</button>
+          <p id="ContractValue"></p>
+          <p id="seeContractValueError" style="color: red"></p>
+        </div>
+        <hr />
+        <div class="seeMyBalance">
+          <button id="seeMyBalance">See My Balance</button>
+          <p id="MyBalance"></p>
+          <p id="seeMyBalanceError" style="color: red"></p>
+        </div>
+        <hr />
         <div class="seeMyBalanceInWallet">
-      <button id="seeMyBalanceInWallet"> See My Balance</button>
-      <p id="myBalanceInWallet"></p>
-      <p id="seeMyBalanceInWalletError" style="color: red;"></p>
-    </div>
+          <button id="seeMyBalanceInWallet">See My Balance In Wallet</button>
+          <p id="myBalanceInWallet"></p>
+          <p id="seeMyBalanceInWalletError" style="color: red"></p>
+        </div>
+        <hr />
+        <div class="transferEth">
+          <h2>Transfer Ether from your wallet to someone's wallet</h2>
+          <label for="toAddress">To : </label>
+          <input
+            type="text"
+            name="toAddress"
+            id="toAddress"
+            placeholder="Wallet Address"
+          />
+          <label for="amountSend">Amount : </label>
+          <input
+            type="number"
+            name="amountSend"
+            id="amountSend"
+            placeholder="In Ether"
+          />
+          <button id="makeTransaction">Transfer</button>
+          <p id="transactionError" style="color: red"></p>
+        </div>
+        <hr />
+        <div class="withdrawFromWallet">
+          <label for="withdrawAmount">Amount : </label>
+          <input type="number" name="withdrawAmount" id="withdrawAmount" />
+          <button id="withdrawFromWallet">Withdraw From Your Wallet</button>
+          <p id="withdrawFromWalletError" style="color: red"></p>
+        </div>
+      </div>
+      <div class="left-side-container">
+        <div class="log-events">
+          <h3>All the events logs:</h3>
+        </div>
+        <hr />
+      </div>
     </div>
   </body>
   <script src="index.js" type="module"></script>

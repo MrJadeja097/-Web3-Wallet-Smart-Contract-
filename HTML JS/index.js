@@ -1,5 +1,4 @@
 import { ethers } from "./ethers-6.7.esm.min.js";
-
 const abi = [
   {
     type: "constructor",
@@ -137,8 +136,8 @@ const abi = [
   {
     type: "function",
     name: "wallet",
-    inputs: [{ name: "", type: "address", internalType: "address" }],
-    outputs: [{ name: "", type: "uint256", internalType: "uint256" }],
+    inputs: [{ name: "user", type: "address", internalType: "address" }],
+    outputs: [{ name: "amount", type: "uint256", internalType: "uint256" }],
     stateMutability: "view",
   },
   {
@@ -156,6 +155,37 @@ const abi = [
     stateMutability: "payable",
   },
   {
+    type: "event",
+    name: "Transfer",
+    inputs: [
+      {
+        name: "from",
+        type: "address",
+        indexed: true,
+        internalType: "address",
+      },
+      {
+        name: "to",
+        type: "address",
+        indexed: true,
+        internalType: "address",
+      },
+      {
+        name: "amount",
+        type: "uint256",
+        indexed: false,
+        internalType: "uint256",
+      },
+      {
+        name: "timestamp",
+        type: "uint256",
+        indexed: false,
+        internalType: "uint256",
+      },
+    ],
+    anonymous: false,
+  },
+  {
     type: "error",
     name: "StringsInsufficientHexLength",
     inputs: [
@@ -164,8 +194,13 @@ const abi = [
     ],
   },
 ];
-const contractAddress = "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0";
+const contractAddress = "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0"; // put the address after you deploy the contract in any blockchain.
 
+/////////////////////////////////////////
+/////                               /////
+/////           Buttons             /////
+/////                               /////
+/////////////////////////////////////////
 const connect = document.getElementById("connect");
 const createWallet = document.getElementById("createwallet");
 const showAllUsers = document.getElementById("showAllUsers");
@@ -173,15 +208,30 @@ const addToWallet = document.getElementById("addToWallet");
 const seeContractValue = document.getElementById("seeContractValue");
 const seeMyBalance = document.getElementById("seeMyBalance");
 const seeMyBalanceInWallet = document.getElementById("seeMyBalanceInWallet");
+const makeTransaction = document.getElementById("makeTransaction");
+const withdrawFromWallet = document.getElementById("withdrawFromWallet");
 
+
+const eventDiv = document.getElementById("log-events");
+
+
+// We can make a event listner here for every event that gonna emit from our smart contract
+// or
+// We can make a event listner in every function for a specific event only like here made for transfer of crypto.
+
+/////////////////////////////////////////
+/////                               /////
+/////           functions           /////
+/////                               /////
+/////////////////////////////////////////
 connect.addEventListener("click", async () => {
-  console.log("Hello");
   if (typeof window.ethereum !== "undefined") {
     try {
       await ethereum.request({ method: "eth_requestAccounts" });
       connect.innerHTML = "Connected";
-      const accounts = await ethereum.request({ method: "eth_accounts" });
-      console.log(accounts);
+      // const accounts = await ethereum.request({ method: "eth_accounts" });
+      // console.log(accounts);
+      toastNotification("Metamask Connected.");
     } catch (error) {
       console.log(error);
     }
@@ -192,7 +242,7 @@ connect.addEventListener("click", async () => {
 
 createWallet.addEventListener("click", async () => {
   // const provieder = new ethers.provieder.Web3Provider(window.ethereum);
-  document.getElementById("walletCreationError").innerHTML = "";
+  // document.getElementById("walletCreationError").innerHTML = "";
   if (typeof window.ethereum !== "undefined") {
     const provider = new ethers.BrowserProvider(window.ethereum);
     const signer = await provider.getSigner();
@@ -204,9 +254,11 @@ createWallet.addEventListener("click", async () => {
       let responseTime = await contract.createWallet(stringName);
       await responseTime.wait(1);
       document.getElementById("userName").innerHTML = "";
+      toastNotification(`Wallet Created for ${stringName}.`);
     } catch (error) {
       console.log("Error while creating wallet : ", error.reason);
-      document.getElementById("walletCreationError").innerHTML = error.reason;
+      // document.getElementById("walletCreationError").innerHTML = error.reason;
+      toastNotification(error.reason);
     }
   } else {
     connect.innerHTML = "Please install MetaMask";
@@ -214,7 +266,7 @@ createWallet.addEventListener("click", async () => {
 });
 
 showAllUsers.addEventListener("click", async () => {
-  document.getElementById("displayUsersError").innerHTML = "";
+  // document.getElementById("displayUsersError").innerHTML = "";
   document.getElementById("users").innerHTML = "";
   if (typeof window.ethereum !== "undefined") {
     const provider = new ethers.BrowserProvider(window.ethereum);
@@ -238,13 +290,13 @@ showAllUsers.addEventListener("click", async () => {
           document.getElementById("users").appendChild(usersDiv);
         }
       } else {
-        document.getElementById("displayUsersError").innerHTML =
-          "No Users have created Wallet.";
+        // document.getElementById("displayUsersError").innerHTML ="No Users have created Wallet.";
+        toastNotification("No Users have created Wallet.");
       }
     } catch (error) {
       console.log("Error while creating wallet : ", error);
-      document.getElementById("displayUsersError").innerHTML =
-        "No Users have created Wallet.";
+      // document.getElementById("displayUsersError").innerHTML ="No Users have created Wallet.";
+      toastNotification("No Users have created Wallet.");
     }
   } else {
     connect.innerHTML = "Please install MetaMask";
@@ -252,7 +304,7 @@ showAllUsers.addEventListener("click", async () => {
 });
 
 addToWallet.addEventListener("click", async () => {
-  document.getElementById("addToWalletError").innerHTML = "";
+  // document.getElementById("addToWalletError").innerHTML = "";
   const ethAmount = document.getElementById("addToWalletInput").value;
   if (typeof window.ethereum !== "undefined") {
     const provider = new ethers.BrowserProvider(window.ethereum);
@@ -270,9 +322,14 @@ addToWallet.addEventListener("click", async () => {
         value: ethers.parseEther(ethAmount),
       });
       await transactionResponse.wait(1);
+      document.getElementById("addToWalletInput").innerHTML = "";
+      toastNotification(
+        `${ethAmount} Ether added to your wallet successfully.`
+      );
     } catch (error) {
       console.log(error.reason);
-      document.getElementById("addToWalletError").innerHTML = error.reason;
+      // document.getElementById("addToWalletError").innerHTML = error.reason;
+      toastNotification(error.reason);
     }
   } else {
     connect.innerHTML = "Please install MetaMask";
@@ -281,7 +338,7 @@ addToWallet.addEventListener("click", async () => {
 
 seeContractValue.addEventListener("click", async () => {
   document.getElementById("ContractValue").innerHTML = "";
-  document.getElementById("seeContractValueError").innerHTML = "";
+  // document.getElementById("seeContractValueError").innerHTML = "";
   if (typeof window.ethereum !== "undefined") {
     const provider = new ethers.BrowserProvider(window.ethereum);
     try {
@@ -294,7 +351,8 @@ seeContractValue.addEventListener("click", async () => {
       ).innerHTML = ` Contract Value : ${balance} Ethers.`;
     } catch (error) {
       console.log(error);
-      document.getElementById("seeContractValueError").innerHTML = error.reason;
+      // document.getElementById("seeContractValueError").innerHTML = error.reason;
+      toastNotification("No Users have created Wallet.");
     }
   } else {
     connect.innerHTML = "Please install MetaMask";
@@ -303,7 +361,7 @@ seeContractValue.addEventListener("click", async () => {
 
 seeMyBalance.addEventListener("click", async () => {
   document.getElementById("MyBalance").innerHTML = "";
-  document.getElementById("seeMyBalanceError").innerHTML = "";
+  // document.getElementById("seeMyBalanceError").innerHTML = "";
   if (typeof window.ethereum !== "undefined") {
     const provider = new ethers.BrowserProvider(window.ethereum);
     const signer = await provider.getSigner();
@@ -317,7 +375,8 @@ seeMyBalance.addEventListener("click", async () => {
       ).innerHTML = ` Your Value : ${balance} Ethers.`;
     } catch (error) {
       console.log(error);
-      document.getElementById("seeMyBalanceError").innerHTML = error.reason;
+      // document.getElementById("seeMyBalanceError").innerHTML = error.reason;
+      toastNotification("No Users have created Wallet.");
     }
   } else {
     connect.innerHTML = "Please install MetaMask";
@@ -326,7 +385,7 @@ seeMyBalance.addEventListener("click", async () => {
 
 seeMyBalanceInWallet.addEventListener("click", async () => {
   document.getElementById("myBalanceInWallet").innerHTML = "";
-  document.getElementById("seeMyBalanceError").innerHTML = "";
+  // document.getElementById("seeMyBalanceError").innerHTML = "";
   if (typeof window.ethereum !== "undefined") {
     const provider = new ethers.BrowserProvider(window.ethereum);
     const signer = await provider.getSigner();
@@ -342,9 +401,86 @@ seeMyBalanceInWallet.addEventListener("click", async () => {
       ).innerHTML = ` Your Balance in Wallet : ${balance} Ethers.`;
     } catch (error) {
       console.log(error);
-      document.getElementById("seeMyBalanceInWalletError").innerHTML = error.reason;
+      // document.getElementById("seeMyBalanceInWalletError").innerHTML =error.reason;
+      toastNotification("No Users have created Wallet.");
     }
   } else {
     connect.innerHTML = "Please install MetaMask";
   }
 });
+
+makeTransaction.addEventListener("click", async () => {
+  // document.getElementById("transactionError").innerHTML = "";
+  if (typeof window.ethereum !== undefined) {
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    const contract = new ethers.Contract(contractAddress, abi, signer);
+    contract.on("Transfer", (from, to, amount, timestamp, event) => {
+
+      
+      console.log(
+        `From : ${from} To : ${to} Amount : ${amount} at : ${timestamp}`
+      );
+    });
+    try {
+      let transactionResponse = await contract.transfer(
+        document.getElementById("toAddress").value,
+        ethers.parseEther(document.getElementById("amountSend").value)
+      );
+      await transactionResponse.wait(1);
+      toastNotification(
+        `Transfer of ${document.getElementById("amountSend").value} to ${
+          document.getElementById("toAddress").value
+        } Successful.`
+      );
+    } catch (error) {
+      console.log(error);
+      // document.getElementById("transactionError").innerHTML = error.reason;
+      toastNotification(error.reason);
+    }
+  } else {
+    connect.innerHTML = "Please install MetaMask";
+  }
+});
+
+withdrawFromWallet.addEventListener("click", async () => {
+  document.getElementById("withdrawFromWalletError").innerHTML = "";
+  if (typeof window.ethereum !== undefined) {
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    const contract = new ethers.Contract(contractAddress, abi, signer);
+
+    try {
+      let hh = ethers.parseEther(
+        document.getElementById("withdrawAmount").value
+      );
+      // console.log(hh);
+      // Explicitly call overloaded withdraw(uint256) function to avoid ambiguity
+      let withdrawResponse = await contract["withdraw(uint256)"](hh);
+      await withdrawResponse.wait(1);
+      toastNotification("Withdraw Successfully.");
+    } catch (error) {
+      console.log(error);
+      // document.getElementById("withdrawFromWalletError").innerHTML =error.reason;
+      toastNotification("No Users have created Wallet.");
+    }
+  } else {
+    connect.innerHTML = "Please install MetaMask";
+  }
+});
+
+/////////////////////////////////////////
+/////                               /////
+/////      Toast Notification       /////
+/////                               /////
+/////////////////////////////////////////
+
+function toastNotification(msg) {
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.innerText = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}

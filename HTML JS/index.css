@@ -1,6 +1,102 @@
-
 #users {
-  border: 2px solid #12345E;
+  border: 2px solid #12345e;
   padding: 0 15px;
   margin: 5px 3px;
+}
+
+.pageTitle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  margin: 0px;
+  background-color: #333446;
+  color: #eaefef;
+}
+
+.pageTitle h1 {
+  margin: 0px;
+  padding: 25px;
+}
+
+body {
+  margin: 0px;
+  padding: 0px;
+}
+
+.main-container {
+  margin: 5px;
+  display: flex;
+}
+
+.toast {
+  position: fixed;
+  top: -100px; /* Start above the viewport */
+  right: 20px;
+  background-color: rgba(255, 255, 255, 0.748);
+  color: black;
+  padding: 16px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transform: translateY(0);
+  z-index: 1000;
+  width: auto;
+  max-width: 350px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  animation: slideIn 0.5s forwards;
+  border-left: 5px solid green;
+}
+
+@keyframes slideIn {
+  to {
+    top: 20px;
+    opacity: 1;
+  }
+}
+
+.toast.hide {
+  animation: slideOut 0.5s forwards;
+}
+
+@keyframes slideOut {
+  from {
+    top: 20px;
+    opacity: 1;
+  }
+  to {
+    top: -100px;
+    opacity: 0;
+  }
+}
+
+.toast-content {
+  display: flex;
+  align-items: center;
+}
+
+.toast-icon {
+  margin-right: 12px;
+  font-size: 20px;
+}
+
+.toast-message {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.right-side-container {
+  width: 50%;
+  border-right: 3px solid #12345e;
+}
+.left-side-container {
+  width: 50%;
+  margin: 5px;
+}
+
+.log-events h3 {
+  margin: 0px;
 }
