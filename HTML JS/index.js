@@ -415,18 +415,25 @@ makeTransaction.addEventListener("click", async () => {
     const provider = new ethers.BrowserProvider(window.ethereum);
     const signer = await provider.getSigner();
     const contract = new ethers.Contract(contractAddress, abi, signer);
-    contract.on("Transfer", (from, to, amount, timestamp, event) => {
-
-      
-      console.log(
-        `From : ${from} To : ${to} Amount : ${amount} at : ${timestamp}`
-      );
-    });
     try {
       let transactionResponse = await contract.transfer(
         document.getElementById("toAddress").value,
         ethers.parseEther(document.getElementById("amountSend").value)
       );
+      contract.on("Transfer", (from, to, _amount, _timestamp, event) => {
+        console.log("HELLO EVENT", _timestamp);
+        
+        let amount = ethers.formatUnits(_amount, "ether");
+        const timestamp = new Date(parseInt(_timestamp) * 1000);
+        console.log(timestamp);
+        
+        console.log(
+          `From : ${from} To : ${to} Amount : ${amount} at : ${timestamp}`
+        );
+        let eventP = document.createElement("p");
+        eventP.innerHTML = `From : ${from} To : ${to} Amount : ${amount} at : ${timestamp.toLocaleString()}`
+        eventDiv.appendChild(eventP);
+      });
       await transactionResponse.wait(1);
       toastNotification(
         `Transfer of ${document.getElementById("amountSend").value} to ${
@@ -462,7 +469,7 @@ withdrawFromWallet.addEventListener("click", async () => {
     } catch (error) {
       console.log(error);
       // document.getElementById("withdrawFromWalletError").innerHTML =error.reason;
-      toastNotification("No Users have created Wallet.");
+      toastNotification(error.reason);
     }
   } else {
     connect.innerHTML = "Please install MetaMask";
@@ -482,5 +489,5 @@ function toastNotification(msg) {
   document.body.appendChild(toast);
   setTimeout(() => {
     toast.remove();
-  }, 3000);
+  }, 4000);
 }

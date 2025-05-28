@@ -15,7 +15,7 @@ contract cryptoWallet {
     using priceConverter for uint256;
 
     mapping(address user => uint256 amount )  public wallet;
-    mapping(address => string)  public users;
+    mapping(address userAddress => string userName)  public users;
     address[] public keys;
     // bytes public calldataExample ;
     AggregatorV3Interface pricefeed;
@@ -170,7 +170,6 @@ contract cryptoWallet {
             );
             revert();
         } else {
-            emit Transfer(msg.sender, _to, _value, block.timestamp);
             transactions.push(
                 Transaction({
                     from: msg.sender,
@@ -181,6 +180,7 @@ contract cryptoWallet {
                     amount: _value
                 })
             );
+            emit Transfer(msg.sender, _to, _value, block.timestamp);
         }
     }
 
